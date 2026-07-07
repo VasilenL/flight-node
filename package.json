@@ -1,0 +1,86 @@
+{
+    "name": "@thoughtpivot/flight",
+    "version": "2.1.0",
+    "description": "A web server designed for running full stack, component based applications at enterprise scale.",
+    "main": "src/flight.ts",
+    "publishConfig": {
+        "access": "public"
+    },
+    "bin": {
+        "flight": "dist/flight.js"
+    },
+    "scripts": {
+        "lint": "eslint . --fix && prettier -w .",
+        "build": "rm -rf dist; node_modules/.bin/tsc --project .",
+        "test": "npm run build && node --test dist/spa-pipeline.test.js",
+        "prepublishOnly": "npm run build"
+    },
+    "repository": {
+        "type": "git",
+        "url": "git+https://github.com/thoughtpivot/flight.git"
+    },
+    "author": "",
+    "license": "MIT",
+    "bugs": {
+        "url": "https://github.com/thoughtpivot/flight/issues"
+    },
+    "homepage": "https://github.com/thoughtpivot/flight#readme",
+    "files": [
+        "dist/flight.js",
+        "dist/spa-pipeline.js",
+        "README.md",
+        "CHANGELOG.md",
+        "readme-assets"
+    ],
+    "dependencies": {
+        "@koa/cors": "^5.0.0",
+        "@koa/router": "^13.1.0",
+        "@vitejs/plugin-react": "^4.4.1",
+        "@vitejs/plugin-vue": "^5.2.1",
+        "@vue/language-plugin-pug": "^2.2.0",
+        "core-js": "^3.40.0",
+        "dotenv": "^17.4.2",
+        "esbuild": "^0.28.0",
+        "fast-glob": "^3.3.3",
+        "ioredis": "^5.4.2",
+        "koa": "^2.15.3",
+        "koa-bodyparser": "^4.4.1",
+        "koa-cash": "^5.0.0",
+        "koa-compress": "^5.1.1",
+        "koa-connect-history-api-fallback": "^0.3.1",
+        "koa-helmet": "^8.0.1",
+        "koa-logger": "^3.2.1",
+        "koa-ratelimit": "^5.1.0",
+        "koa-redis": "^4.0.1",
+        "koa-send": "^5.0.1",
+        "koa-session": "^6.4.0",
+        "koa-static": "^5.0.0",
+        "unplugin-fonts": "^2.0.0",
+        "vite": "^6.1.7",
+        "vite-plugin-vuetify": "^2.0.4",
+        "yargs": "^18.0.0"
+    },
+    "devDependencies": {
+        "@types/koa": "^2.15.0",
+        "@types/koa__cors": "^5.0.0",
+        "@types/koa__router": "^12.0.4",
+        "@types/koa-bodyparser": "^4.3.12",
+        "@types/koa-compress": "^4.0.6",
+        "@types/koa-logger": "^3.1.5",
+        "@types/koa-ratelimit": "^5.0.5",
+        "@types/koa-redis": "^4.0.5",
+        "@types/koa-redis-cache": "^3.0.4",
+        "@types/koa-session": "^6.4.5",
+        "@types/koa-static": "^4.0.4",
+        "@types/node": "^22.19.17",
+        "@types/supertest": "^6.0.2",
+        "@typescript-eslint/parser": "^8.59.1",
+        "eslint": "^9.39.4",
+        "eslint-plugin-jsdoc": "^50.8.0",
+        "eslint-plugin-vue": "^9.33.0",
+        "prettier": "^3.8.3",
+        "supertest": "^7.0.0",
+        "ts-node": "^10.9.2",
+        "typescript": "^5.9.3"
+    }
+}
