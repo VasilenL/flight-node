@@ -26,6 +26,9 @@ import {
     httpCacheEnabledInSpaPipeline,
     parseCommaPrefixes,
     productionSpaPipelineActive,
+    rateLimitDisabled,
+    rateLimitDurationMs,
+    rateLimitMax,
     ratelimitWithPrefixSkips,
     resolveDistRoot,
     spaIndexHtmlFallback,
@@ -305,7 +308,7 @@ if (cluster.isPrimary) {
         const productionRatelimit = ratelimit({
             driver: 'redis',
             db: redis,
-            duration: 60000,
+            duration: rateLimitDurationMs(),
             errorMessage: 'Sometimes You Just Have to Slow Down.',
             id: (ctx) => ctx.get('x-forwarded-for') || ctx.ip,
             headers: {
@@ -313,7 +316,7 @@ if (cluster.isPrimary) {
                 reset: 'Rate-Limit-Reset',
                 total: 'Rate-Limit-Total'
             },
-            max: 1200,
+            max: rateLimitMax(),
             disableHeader: false
         })
 
@@ -335,7 +338,9 @@ if (cluster.isPrimary) {
             }
         } else {
             app.use(compress())
-            app.use(productionRatelimit)
+            if (!rateLimitDisabled()) {
+                app.use(productionRatelimit)
+            }
             app.use(productionKoaCash)
             app.use(serve(distRoot))
         }

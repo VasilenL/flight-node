@@ -93,12 +93,35 @@ export function shouldSkipRateLimitForPath(path: string, method: string, prefixe
     return prefixes.some((pre) => path === pre || path.startsWith(`${pre}/`))
 }
 
+/** Turn rate limiting off entirely (e.g. for load testing) with FLIGHT_RATE_LIMIT_DISABLE=1. */
+export function rateLimitDisabled(env: NodeJS.ProcessEnv = process.env): boolean {
+    const v = env.FLIGHT_RATE_LIMIT_DISABLE
+    return v === '1' || v === 'true' || v === 'yes'
+}
+
+/** Requests allowed per window per client id. Override with FLIGHT_RATE_LIMIT_MAX (default 1200). */
+export function rateLimitMax(env: NodeJS.ProcessEnv = process.env): number {
+    const n = Number(env.FLIGHT_RATE_LIMIT_MAX)
+    return Number.isFinite(n) && n > 0 ? n : 1200
+}
+
+/** Rate-limit window in ms. Override with FLIGHT_RATE_LIMIT_DURATION_MS (default 60000). */
+export function rateLimitDurationMs(env: NodeJS.ProcessEnv = process.env): number {
+    const n = Number(env.FLIGHT_RATE_LIMIT_DURATION_MS)
+    return Number.isFinite(n) && n > 0 ? n : 60000
+}
+
 /** Same ratelimit as Flight legacy, but skips GET/HEAD under configured prefixes (e.g. hashed assets). */
 export function ratelimitWithPrefixSkips(redis: Redis, skipPrefixes: string[]): Middleware {
+    // Fully disabled: pass everything straight through (no Redis counter touched).
+    if (rateLimitDisabled()) {
+        return async (_ctx: Context, next: Next) => next()
+    }
+
     const inner = ratelimit({
         driver: 'redis',
         db: redis,
-        duration: 60000,
+        duration: rateLimitDurationMs(),
         errorMessage: 'Sometimes You Just Have to Slow Down.',
         id: (ctx) => ctx.get('x-forwarded-for') || ctx.ip,
         headers: {
@@ -106,7 +129,7 @@ export function ratelimitWithPrefixSkips(redis: Redis, skipPrefixes: string[]): 
             reset: 'Rate-Limit-Reset',
             total: 'Rate-Limit-Total'
         },
-        max: 1200,
+        max: rateLimitMax(),
         disableHeader: false
     })
 
